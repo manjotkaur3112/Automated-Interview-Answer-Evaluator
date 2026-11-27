@@ -1,0 +1,14 @@
+Flask>=3.0
+numpy>=1.24
+scikit-learn>=1.3
+
+# Neural models (embeddings, cross-encoder, NLI). Without these the app falls back to TF-IDF.
+sentence-transformers>=3.0
+
+# Better sentence splitting and noun-chunk term extraction (optional):
+#   pip install spacy && python -m spacy download en_core_web_sm
+spacy>=3.7
+textstat>=0.7
+
+# Optional LLM judge. Set ANTHROPIC_API_KEY to enable it.
+anthropic>=0.40

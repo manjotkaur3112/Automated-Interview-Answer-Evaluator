@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Answer Evaluator</title>
+<style>
+  :root {
+    --bg: #eef1f5; --surface: #ffffff; --surface-2: #f4f6fa; --line: #d9dfe8;
+    --ink: #172033; --muted: #5b6577; --accent: #0f766e; --accent-ink: #ffffff;
+    --good: #15803d; --warn: #b45309; --bad: #b42318;
+    --good-bg: #e3f4e9; --warn-bg: #fdf1dc; --bad-bg: #fbe6e3; --accent-bg: #dff3f0;
+    --shadow: 0 1px 2px rgba(23, 32, 51, .06);
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e131b; --surface: #161e2b; --surface-2: #1d2736; --line: #2b384b;
+      --ink: #e8edf5; --muted: #98a4b8; --accent: #3dc2b3; --accent-ink: #06201d;
+      --good: #4ade80; --warn: #f5b04c; --bad: #ff8a7a;
+      --good-bg: #12301f; --warn-bg: #36280f; --bad-bg: #3a1a17; --accent-bg: #103431;
+      --shadow: none; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e131b; --surface: #161e2b; --surface-2: #1d2736; --line: #2b384b;
+    --ink: #e8edf5; --muted: #98a4b8; --accent: #3dc2b3; --accent-ink: #06201d;
+    --good: #4ade80; --warn: #f5b04c; --bad: #ff8a7a;
+    --good-bg: #12301f; --warn-bg: #36280f; --bad-bg: #3a1a17; --accent-bg: #103431;
+    --shadow: none; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); }
+  button, select, textarea, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hidden { display: none !important; }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 26px 20px 64px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { margin: 0; font-family: var(--serif); font-size: 30px; line-height: 1.15; letter-spacing: -.01em; }
+  header p { margin: 6px 0 0; color: var(--muted); max-width: 56ch; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+  .chip.on { background: var(--accent-bg); color: var(--accent); border-color: transparent; }
+  .icon-btn { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .icon-btn:hover { border-color: var(--accent); }
+
+  .nav { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+  .nav button { background: none; border: 0; padding: 9px 16px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 650; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; }
+  @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); }
+  .panel + .panel { margin-top: 20px; }
+  h2 { margin: 0 0 14px; font-size: 17px; font-weight: 650; }
+  h3 { margin: 20px 0 8px; font-size: 15px; font-weight: 650; }
+
+  .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 3px; margin-bottom: 14px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 7px; cursor: pointer; color: var(--muted); }
+  .seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); font-weight: 600; }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 14px 0 6px; }
+  label small { font-weight: 400; color: var(--muted); }
+  select, textarea, input[type="text"] { width: 100%; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; }
+  textarea { resize: vertical; min-height: 170px; line-height: 1.5; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+
+  .q-card { margin-top: 14px; padding: 14px 16px; background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; }
+  .q-card p { margin: 0; font-family: var(--serif); font-size: 18px; line-height: 1.4; }
+  .tags { margin-top: 8px; display: flex; gap: 6px; color: var(--muted); font-size: 13px; }
+  .tag { border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; background: var(--surface); }
+  .next-reason { margin: 8px 0 0; font-size: 13px; color: var(--accent); }
+
+  .answer-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 14px 0 6px; }
+  .answer-bar label { margin: 0; }
+  .mic { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; }
+  .mic.live { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+  .counter { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .btns { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-top: 14px; }
+  .primary, .secondary { border-radius: 9px; padding: 11px 16px; font-weight: 650; cursor: pointer; }
+  .primary { background: var(--accent); color: var(--accent-ink); border: 0; }
+  .primary:hover { filter: brightness(1.06); }
+  .primary:disabled { opacity: .6; cursor: progress; }
+  .secondary { background: var(--surface); border: 1px solid var(--line); }
+  .secondary:hover { border-color: var(--accent); }
+  .form-error { margin-top: 10px; color: var(--bad); font-size: 14px; min-height: 1.2em; }
+
+  .empty { color: var(--muted); padding: 34px 6px; }
+  .empty strong { display: block; color: var(--ink); font-size: 17px; margin-bottom: 6px; }
+
+  .score-head { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+  .ring { position: relative; width: 150px; height: 150px; flex: none; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .track { stroke: var(--surface-2); }
+  .ring .bar { transition: stroke-dashoffset .9s cubic-bezier(.2, .8, .2, 1); }
+  .ring .num { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .ring .num b { font-family: var(--serif); font-size: 46px; line-height: 1; }
+  .ring .num span { font-size: 13px; color: var(--muted); }
+  .verdict h2 { font-family: var(--serif); font-size: 26px; margin-bottom: 4px; }
+  .verdict p { margin: 0; color: var(--muted); max-width: 46ch; }
+  .verdict .sub { margin-top: 6px; font-size: 13px; }
+
+  .alert { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 14px; }
+  .alert.warn { background: var(--warn-bg); color: var(--warn); }
+  .alert.bad { background: var(--bad-bg); color: var(--bad); }
+
+  .rubric { margin-top: 20px; display: grid; gap: 12px; }
+  .metric .top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin-bottom: 5px; }
+  .metric .top span { color: var(--muted); }
+  .track-bar { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .track-bar i { display: block; height: 100%; border-radius: 999px; width: 0; transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+  .metric .note { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
+
+  .kps { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .kps li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); font-size: 14px; }
+  .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-content: center; font-size: 12px; font-weight: 700; margin-top: 1px; }
+  .dot.covered { background: var(--good-bg); color: var(--good); }
+  .dot.paraphrased { background: var(--accent-bg); color: var(--accent); }
+  .dot.partial { background: var(--warn-bg); color: var(--warn); }
+  .dot.missing, .dot.contradicted { background: var(--bad-bg); color: var(--bad); }
+  .kps .sub { display: block; color: var(--muted); font-size: 13px; }
+  .kps .ev { display: block; margin-top: 4px; font-size: 13px; font-style: italic; color: var(--muted); }
+  .kps .scores { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .fb { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .fb { grid-template-columns: 1fr; } }
+  .fb ul, .plain { margin: 0; padding-left: 18px; font-size: 14px; display: grid; gap: 6px; }
+  .fb h3 { margin-top: 0; }
+
+  .judge { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--surface-2); }
+  .judge h3 { margin-top: 0; }
+  .judge .scores { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+  .judge blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid var(--accent); font-family: var(--serif); font-size: 15.5px; }
+
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; margin: 0; padding: 0; list-style: none; }
+  .facts li { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; }
+  details { margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; background: var(--surface-2); }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 10px 0 0; font-family: var(--serif); font-size: 16px; line-height: 1.55; }
+  .foot { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  @media (max-width: 560px) { .tiles { grid-template-columns: 1fr; } }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .tile b { display: block; font-family: var(--serif); font-size: 34px; line-height: 1.1; }
+  .tile span { color: var(--muted); font-size: 13px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  .bars { display: grid; gap: 10px; }
+  .bars .metric .top { margin-bottom: 4px; }
+  svg.chart { width: 100%; height: auto; display: block; }
+  .linkish { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); }
+  td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .conf { display: inline-block; margin-top: 8px; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); }
+  .conf.high { color: var(--good); } .conf.medium { color: var(--warn); } .conf.low { color: var(--bad); }
+  .followup { margin-top: 16px; padding: 14px 16px; border-radius: 10px; border: 1px dashed var(--accent); background: var(--accent-bg); }
+  .followup h3 { margin: 0 0 6px; } .followup p { margin: 0 0 10px; font-family: var(--serif); font-size: 16px; }
+  .due-badge { display: inline-block; margin-left: 8px; font-size: 12px; padding: 1px 9px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); }
+  .timer { font-variant-numeric: tabular-nums; font-weight: 650; }
+  .timer.late { color: var(--bad); }
+  .steps { display: flex; gap: 6px; margin: 4px 0 14px; }
+  .steps i { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+  .steps i.done { background: var(--accent); border-color: var(--accent); } .steps i.now { background: var(--accent-bg); border-color: var(--accent); }
+  .plan { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+  .mock { max-width: 820px; margin: 0 auto; }
+  .mock .row3 { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+  @media (max-width: 620px) { .mock .row3 { grid-template-columns: 1fr; } }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .toolbar a.secondary { text-decoration: none; color: inherit; display: inline-block; font-size: 14px; }
+  @media print {
+    header, .nav, .toolbar, #view-practice, #view-progress, #mock-setup, #mock-run { display: none !important; }
+    body { background: #fff; color: #000; } .panel { border: 0; box-shadow: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ring .bar, .track-bar i { transition: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Interview Answer Evaluator</h1>
+      <p>Answer a technical interview question and get scored with embeddings, a cross-encoder and an NLI fact-checker, with evidence for every key point.</p>
+      <div class="chips" id="chips" aria-label="Active models"></div>
+    </div>
+    <button class="icon-btn" id="theme-btn" type="button">Switch theme</button>
+  </header>
+
+  <div class="nav" role="tablist">
+    <button type="button" role="tab" id="nav-practice" aria-selected="true">Practice</button>
+    <button type="button" role="tab" id="nav-mock" aria-selected="false">Mock interview</button>
+    <button type="button" role="tab" id="nav-progress" aria-selected="false">Progress</button>
+  </div>
+
+  <!-- ===== PRACTICE ===== -->
+  <div class="grid" id="view-practice">
+    <section>
+      <div class="panel">
+        <div class="seg" role="tablist" aria-label="Question source">
+          <button type="button" role="tab" id="tab-bank" aria-selected="true">Question bank</button>
+          <button type="button" role="tab" id="tab-custom" aria-selected="false">Custom question</button>
+        </div>
+
+        <div id="bank-fields">
+          <div class="row">
+            <div><label for="category">Topic</label><select id="category"></select></div>
+            <div><label for="question">Question</label><select id="question"></select></div>
+          </div>
+          <div class="q-card" aria-live="polite">
+            <p id="q-text"></p>
+            <div class="tags"><span class="tag" id="q-cat"></span><span class="tag" id="q-diff"></span></div>
+            <p class="next-reason hidden" id="next-reason"></p>
+          </div>
+        </div>
+
+        <div id="custom-fields" class="hidden">
+          <label for="c-question">Question</label>
+          <input type="text" id="c-question" placeholder="e.g. What is normalization in databases?">
+          <label for="c-reference">Reference answer <small>(what a strong answer says)</small></label>
+          <textarea id="c-reference" style="min-height:110px"></textarea>
+          <label for="c-concepts">Key points <small>(optional, one per line; if empty they are extracted from the reference automatically)</small></label>
+          <textarea id="c-concepts" style="min-height:80px"></textarea>
+        </div>
+
+        <div class="answer-bar">
+          <label for="answer">Your answer</label>
+          <button class="mic hidden" id="mic" type="button">Speak your answer</button>
+        </div>
+        <textarea id="answer" placeholder="Type or speak the answer you would give in the interview..."></textarea>
+        <div class="counter"><span id="wc">0 words</span><span id="wc-hint"></span></div>
+        <div class="btns">
+          <button class="primary" id="go" type="button">Evaluate answer</button>
+          <button class="secondary" id="next" type="button" title="Picks a question from your weakest topic">Suggest next</button>
+        </div>
+        <div class="form-error" id="err" role="alert"></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="panel">
+        <div class="empty" id="empty"><strong>Your score appears here</strong>Choose a question, write or speak your answer and select Evaluate answer.</div>
+        <div id="result" class="hidden"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== MOCK INTERVIEW ===== -->
+  <div id="view-mock" class="hidden mock">
+    <div class="panel" id="mock-setup">
+      <h2>Mock interview</h2>
+      <p class="foot" style="margin-top:-6px">A timed round of questions, easy to hard, weighted toward your weak topics and reviews that are due. You see one overall report at the end, like a real interview.</p>
+      <div class="row3">
+        <div><label for="m-count">Questions</label><select id="m-count"><option>3</option><option selected>5</option><option>7</option><option>10</option></select></div>
+        <div><label for="m-cat">Topic</label><select id="m-cat"></select></div>
+        <button class="primary" id="m-start" type="button">Start interview</button>
+      </div>
+      <div class="form-error" id="m-err" role="alert"></div>
+    </div>
+    <div class="panel hidden" id="mock-run">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+        <h2 id="m-title" style="margin:0"></h2><span class="timer" id="m-timer">0:00</span>
+      </div>
+      <div class="steps" id="m-steps" aria-hidden="true"></div>
+      <div class="q-card"><p id="m-q"></p><div class="tags"><span class="tag" id="m-qcat"></span><span class="tag" id="m-qdiff"></span></div></div>
+      <label for="m-answer">Your answer</label>
+      <textarea id="m-answer" placeholder="Answer as you would out loud in the interview..."></textarea>
+      <div class="counter"><span id="m-wc">0 words</span><span>Aim for 40 to 120 words in under two minutes</span></div>
+      <div class="btns"><button class="primary" id="m-submit" type="button">Submit answer</button><button class="secondary" id="m-quit" type="button">End session</button></div>
+      <div class="form-error" id="m-err2" role="alert"></div>
+    </div>
+    <div class="panel hidden" id="mock-report"></div>
+  </div>
+
+  <!-- ===== PROGRESS ===== -->
+  <div id="view-progress" class="hidden">
+    <div class="tiles" id="tiles"></div>
+    <div class="two">
+      <div class="panel"><h2>Score trend</h2><div id="trend"></div></div>
+      <div class="panel"><h2>Average by topic</h2><div class="bars" id="topics"></div></div>
+    </div>
+    <div class="panel" style="margin-top:20px">
+      <h2>Average by rubric dimension</h2><div class="bars" id="dim-avgs"></div>
+    </div>
+    <div class="panel" style="margin-top:20px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <h2 style="margin:0">Recent attempts</h2>
+        <span><a class="linkish" href="/api/export.csv" download>Export CSV</a> &nbsp; <button class="linkish" id="clear-hist" type="button">Clear history</button></span>
+      </div>
+      <table>
+        <thead><tr><th>Question</th><th>Topic</th><th>Score</th><th>When</th></tr></thead>
+        <tbody id="hist-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const state = { questions: [], mode: "bank" };
+  const C = 2 * Math.PI * 60;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const colorFor = (n) => (n >= 85 ? "var(--good)" : n >= 70 ? "var(--accent)" : n >= 50 ? "var(--warn)" : "var(--bad)");
+  const words = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
+  const api = async (url, opts) => { const r = await fetch(url, opts); const d = await r.json(); return { ok: r.ok, data: d }; };
+
+  // ---------- theme and navigation ----------
+  $("#theme-btn").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+  });
+  function showView(name) {
+    $("#view-practice").classList.toggle("hidden", name !== "practice");
+    $("#view-progress").classList.toggle("hidden", name !== "progress");
+    $("#view-mock").classList.toggle("hidden", name !== "mock");
+    for (const n of ["practice", "mock", "progress"]) $("#nav-" + n).setAttribute("aria-selected", name === n);
+    if (name === "progress") loadProgress();
+    if (name === "mock") fillMockTopics();
+  }
+  $("#nav-mock").addEventListener("click", () => showView("mock"));
+  $("#nav-practice").addEventListener("click", () => showView("practice"));
+  $("#nav-progress").addEventListener("click", () => showView("progress"));
+
+  // ---------- model chips ----------
+  async function loadConfig() {
+    const { data } = await api("/api/config");
+    const chip = (label, name) => `<span class="chip ${name ? "on" : ""}" title="${esc(name || "Not active")}">${label}${name ? "" : " off"}</span>`;
+    $("#chips").innerHTML = chip("Embeddings", data.embedder) + chip("Cross-encoder", data.cross_encoder) + chip("NLI fact-check", data.nli) + chip("Claude judge", data.llm_judge);
+  }
+
+  // ---------- question bank ----------
+  async function loadQuestions() {
+    const { data } = await api("/api/questions");
+    state.questions = data;
+    const cats = [...new Set(data.map((q) => q.category))];
+    $("#category").innerHTML = `<option value="">All topics</option>` + cats.map((c) => `<option>${esc(c)}</option>`).join("");
+    fillQuestions();
+  }
+  function fillQuestions(selectId) {
+    const cat = $("#category").value;
+    const list = state.questions.filter((q) => !cat || q.category === cat);
+    $("#question").innerHTML = list.map((q) => `<option value="${esc(q.id)}">${esc(q.question)}</option>`).join("");
+    if (selectId) $("#question").value = selectId;
+    showQuestion();
+  }
+  function showQuestion() {
+    const q = state.questions.find((x) => x.id === $("#question").value);
+    if (!q) return;
+    $("#q-text").textContent = q.question; $("#q-cat").textContent = q.category; $("#q-diff").textContent = q.difficulty;
+  }
+  $("#category").addEventListener("change", () => { $("#next-reason").classList.add("hidden"); fillQuestions(); });
+  $("#question").addEventListener("change", () => { $("#next-reason").classList.add("hidden"); showQuestion(); });
+
+  $("#next").addEventListener("click", async () => {
+    const { ok, data } = await api("/api/next");
+    if (!ok) return;
+    setMode("bank");
+    $("#category").value = "";
+    fillQuestions(data.question.id);
+    $("#next-reason").textContent = data.reason;
+    $("#next-reason").classList.remove("hidden");
+    $("#answer").focus();
+  });
+
+  function setMode(mode) {
+    state.mode = mode;
+    $("#tab-bank").setAttribute("aria-selected", mode === "bank");
+    $("#tab-custom").setAttribute("aria-selected", mode === "custom");
+    $("#bank-fields").classList.toggle("hidden", mode !== "bank");
+    $("#custom-fields").classList.toggle("hidden", mode !== "custom");
+  }
+  $("#tab-bank").addEventListener("click", () => setMode("bank"));
+  $("#tab-custom").addEventListener("click", () => setMode("custom"));
+
+  // ---------- answer box and voice input ----------
+  function updateCount() {
+    const n = words($("#answer").value);
+    $("#wc").textContent = `${n} ${n === 1 ? "word" : "words"}`;
+    $("#wc-hint").textContent = n < 25 ? "Strong answers are usually 40 to 120 words" : "";
+  }
+  let startedAt = null;
+  $("#answer").addEventListener("input", () => { if (!startedAt) startedAt = Date.now(); updateCount(); });
+  const elapsed = () => (startedAt ? Math.round((Date.now() - startedAt) / 1000) : undefined);
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    const mic = $("#mic"); mic.classList.remove("hidden");
+    let rec = null, base = "";
+    mic.addEventListener("click", () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = "en-IN"; rec.continuous = true; rec.interimResults = true;
+      base = $("#answer").value ? $("#answer").value.trim() + " " : "";
+      rec.onresult = (e) => {
+        let text = "";
+        for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+        $("#answer").value = base + text; updateCount();
+      };
+      rec.onend = () => { rec = null; mic.classList.remove("live"); mic.textContent = "Speak your answer"; };
+      rec.onerror = () => { $("#err").textContent = "Microphone unavailable. Check browser permissions."; };
+      rec.start(); mic.classList.add("live"); mic.textContent = "Stop recording";
+    });
+  }
+
+  // ---------- evaluate ----------
+  async function evaluate() {
+    $("#err").textContent = "";
+    const body = { answer: $("#answer").value, seconds: elapsed() };
+    if (state.mode === "bank") body.question_id = $("#question").value;
+    else body.custom = { question: $("#c-question").value, reference: $("#c-reference").value, concepts: $("#c-concepts").value.split("\n") };
+    const btn = $("#go"); btn.disabled = true; btn.textContent = "Evaluating...";
+    try {
+      const { ok, data } = await api("/api/evaluate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!ok) { $("#err").textContent = data.error || "Something went wrong. Try again."; return; }
+      renderResult(data);
+      startedAt = null;
+      $("#result").scrollIntoView({ block: "start", behavior: "smooth" });
+    } catch (e) {
+      $("#err").textContent = "Could not reach the server. Check that the Flask app is still running.";
+    } finally { btn.disabled = false; btn.textContent = "Evaluate answer"; }
+  }
+  $("#go").addEventListener("click", evaluate);
+
+  function bar(label, score, right, note) {
+    return `<div class="metric"><div class="top"><b>${esc(label)}</b><span>${right}</span></div>
+      <div class="track-bar"><i data-w="${score}" style="background:${colorFor(score)}"></i></div>
+      ${note ? `<p class="note">${esc(note)}</p>` : ""}</div>`;
+  }
+  const MARK = { covered: "&#10003;", paraphrased: "&#10003;", partial: "~", missing: "&#10007;", contradicted: "!" };
+
+  function followupCard(r) {
+    const f = r.followup || (r.judge && r.judge.follow_up ? { question: r.judge.follow_up, reference: "" } : null);
+    if (!f) return "";
+    const can = f.reference && f.reference.split(/\s+/).length >= 8;
+    return `<div class="followup"><h3>Interviewer follow-up</h3><p>${esc(f.question)}</p>
+      ${can ? `<button class="secondary" type="button" id="fu-btn">Answer this follow-up</button>` : ""}</div>`;
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.id !== "fu-btn" || !state.lastFollowup) return;
+    const f = state.lastFollowup;
+    setMode("custom");
+    $("#c-question").value = f.question; $("#c-reference").value = f.reference; $("#c-concepts").value = "";
+    $("#answer").value = ""; updateCount(); startedAt = null; $("#answer").focus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  function renderResult(r) {
+    state.lastFollowup = r.followup || null;
+    const m = r.clarity.metrics;
+    const dims = r.dimensions.map((d) => bar(d.label, d.score, `${d.score}/100 &middot; ${Math.round(d.weight * 100)}% of local score`, d.note)).join("");
+    const alerts = r.alerts.map((a) => `<div class="alert ${a.level}">${esc(a.text)}</div>`).join("") +
+      (r.off_topic ? `<div class="alert warn">This answer looks closer to a different question: "${esc(r.off_topic.question)}". Check that you picked the right one.</div>` : "");
+
+    const kps = r.keypoints.map((k) => {
+      const scores = [`similarity ${k.sim}`];
+      if (k.entail !== null) scores.push(`entailment ${Math.round(k.entail * 100)}%`, `contradiction ${Math.round(k.contra * 100)}%`);
+      return `<li><span class="dot ${k.status}" aria-hidden="true">${MARK[k.status]}</span><span>
+        <b>${esc(k.name)}</b><span class="sub">${esc(k.via)}</span>
+        ${k.status === "missing" ? `<span class="sub">Expected: ${esc(k.text)}</span>` : ""}
+        ${k.evidence ? `<span class="ev">Matched: "${esc(k.evidence)}"</span>` : ""}
+        <span class="scores">${scores.join(" &middot; ")}</span></span></li>`;
+    }).join("");
+
+    const good = r.feedback.strengths.map((s) => `<li>${esc(s)}</li>`).join("") || "<li>Nothing stood out yet. Start with the key points.</li>";
+    const fix = r.feedback.improvements.map((s) => `<li>${esc(s)}</li>`).join("") || "<li>No major fixes. Practise saying it out loud.</li>";
+    const unsup = r.unsupported.length ? `<h3>Sentences that matched no expected point</h3><ul class="plain">${r.unsupported.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : "";
+
+    let judge = "";
+    if (r.judge && r.judge.error) {
+      judge = `<h3>Claude judge</h3><p class="foot">${esc(r.judge.error)}. The score above uses the local models only.</p>`;
+    } else if (r.judge) {
+      const j = r.judge;
+      const rub = Object.entries(j.rubric || {}).map(([k, v]) => `<span class="tag">${esc(k)} ${v}</span>`).join("");
+      judge = `<h3>Claude judge</h3><div class="judge">
+        <div><b>Judge score ${j.overall}/100</b> <span class="foot">(local models: ${r.local_overall}; final score blends both)</span></div>
+        <div class="scores">${rub}</div>
+        ${j.improvements.length ? `<ul class="plain">${j.improvements.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
+        ${j.model_answer ? `<h3>A model answer</h3><blockquote>${esc(j.model_answer)}</blockquote>` : ""}
+        ${j.follow_up ? `<h3>Likely follow-up question</h3><p style="margin:0">${esc(j.follow_up)}</p>` : ""}</div>`;
+    }
+
+    const facts = [
+      `Words: ${m.words}`, `Avg sentence: ${m.avg_sentence_words} words`,
+      `Filler words: ${m.fillers.length ? esc(m.fillers.join(", ")) : "none"}`,
+      `Connectors: ${m.connectors.length ? esc(m.connectors.join(", ")) : "none"}`,
+      ...(m.reading_grade !== undefined ? [`Reading grade: ${m.reading_grade}`] : []),
+    ].map((f) => `<li>${f}</li>`).join("");
+
+    const verdict = { Excellent: "Interview-ready. Practise delivering it in under a minute.", Good: "A solid answer. Closing the gaps below will make it stand out.", Fair: "You have part of the picture. Add the missing points and tighten the wording.", "Needs work": "The core idea is not coming through yet. Study the reference answer, then retry in your own words." }[r.grade];
+
+    $("#result").innerHTML = `
+      <div class="score-head">
+        <div class="ring">
+          <svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">
+            <circle class="track" cx="75" cy="75" r="60" fill="none" stroke-width="12"/>
+            <circle class="bar" id="ring-bar" cx="75" cy="75" r="60" fill="none" stroke-width="12" stroke-linecap="round"
+                    stroke="${colorFor(r.overall)}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/>
+          </svg>
+          <div class="num"><b>${r.overall}</b><span>out of 100</span></div>
+        </div>
+        <div class="verdict"><h2>${esc(r.grade)}</h2><p>${verdict}</p>
+          <span class="conf ${r.confidence.level}" title="${esc(r.confidence.reasons.join("; ") || "Models agree and the answer is long enough to judge.")}">Score ${r.overall} &plusmn; ${r.confidence.band} &middot; ${r.confidence.level} confidence</span>
+          ${r.next_review ? `<p class="sub">Next review scheduled for ${esc(r.next_review)}.</p>` : ""}</div>
+      </div>
+      ${alerts}
+      <div class="rubric">${dims}</div>
+      <h3>Key points and evidence</h3>
+      <ul class="kps">${kps}</ul>
+      ${unsup}
+      <h3>Feedback</h3>
+      <div class="fb"><div><h3>What worked</h3><ul>${good}</ul></div><div><h3>What to improve</h3><ul>${fix}</ul></div></div>
+      ${judge}
+      ${followupCard(r)}
+      <h3>Clarity details</h3><ul class="facts">${facts}</ul>
+      <details><summary>Show the reference answer</summary><p>${esc(r.reference)}</p></details>
+      <p class="foot">Scored with ${esc(r.models.embedder)}${r.models.cross_encoder ? ", " + esc(r.models.cross_encoder) : ""}${r.models.nli ? ", " + esc(r.models.nli) : ""}.</p>`;
+    $("#empty").classList.add("hidden"); $("#result").classList.remove("hidden");
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      $("#ring-bar").style.strokeDashoffset = C * (1 - r.overall / 100);
+      document.querySelectorAll("#result .track-bar i").forEach((el) => { el.style.width = el.dataset.w + "%"; });
+    }));
+  }
+
+  // ---------- progress ----------
+  function trendChart(vals) {
+    if (vals.length < 2) return `<p class="foot">Complete at least two attempts to see a trend.</p>`;
+    const W = 520, H = 170, p = 26, x = (i) => p + (i * (W - 2 * p)) / (vals.length - 1), y = (v) => H - p - (v / 100) * (H - 2 * p);
+    const grid = [0, 50, 85, 100].map((g) => `<line x1="${p}" x2="${W - p}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)" stroke-dasharray="${g === 85 ? "4 4" : "0"}"/><text x="2" y="${y(g) + 4}" font-size="11" fill="var(--muted)">${g}</text>`).join("");
+    const pts = vals.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+    const dots = vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${colorFor(v)}"><title>${v}</title></circle>`).join("");
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score trend over the last ${vals.length} attempts">${grid}<polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2"/>${dots}</svg>`;
+  }
+  async function loadProgress() {
+    const [{ data: a }, { data: h }] = await Promise.all([api("/api/analytics"), api("/api/history")]);
+    $("#tiles").innerHTML = [["Attempts", a.attempts], ["Average score", a.average ?? "-"], ["Best score", a.best ?? "-"]]
+      .map(([l, v]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join("");
+    $("#trend").innerHTML = trendChart(a.trend);
+    $("#topics").innerHTML = a.categories.length ? a.categories.map((c) => bar(c.category, c.average, `${c.average} &middot; ${c.attempts} ${c.attempts === 1 ? "attempt" : "attempts"}`)).join("") : `<p class="foot">No attempts yet.</p>`;
+    const labels = { relevance: "Semantic relevance", completeness: "Completeness", correctness: "Factual correctness", terminology: "Technical terminology", clarity: "Clarity" };
+    $("#dim-avgs").innerHTML = a.attempts ? Object.entries(a.dimensions).filter(([, v]) => v !== null).map(([k, v]) => bar(labels[k], v, v)).join("") : `<p class="foot">No attempts yet.</p>`;
+    $("#hist-body").innerHTML = h.map((x) => `<tr><td>${esc(x.question)}</td><td>${esc(x.category)}</td><td class="num"><b style="color:${colorFor(x.overall)}">${x.overall}</b></td><td class="num">${esc(x.created_at)}</td></tr>`).join("") || `<tr><td colspan="4" class="foot">No attempts yet.</td></tr>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll("#view-progress .track-bar i").forEach((el) => { el.style.width = el.dataset.w + "%"; })));
+  }
+  $("#clear-hist").addEventListener("click", async () => { await api("/api/history", { method: "DELETE" }); loadProgress(); });
+
+
+  // ---------- mock interview ----------
+  const mock = { sid: null, total: 0, started: 0, tick: null };
+  function fillMockTopics() {
+    if ($("#m-cat").options.length) return;
+    const cats = [...new Set(state.questions.map((q) => q.category))];
+    $("#m-cat").innerHTML = `<option value="">All topics</option>` + cats.map((c) => `<option>${esc(c)}</option>`).join("");
+  }
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  function startTimer() {
+    clearInterval(mock.tick); mock.started = Date.now();
+    const draw = () => { const s = Math.round((Date.now() - mock.started) / 1000); const el = $("#m-timer"); el.textContent = fmt(s); el.classList.toggle("late", s > 180); };
+    draw(); mock.tick = setInterval(draw, 1000);
+  }
+  function showMockQuestion(p) {
+    $("#m-title").textContent = `Question ${p.position + 1} of ${p.total}`;
+    $("#m-steps").innerHTML = Array.from({ length: p.total }, (_, i) => `<i class="${i < p.position ? "done" : i === p.position ? "now" : ""}"></i>`).join("");
+    $("#m-q").textContent = p.question.question; $("#m-qcat").textContent = p.question.category; $("#m-qdiff").textContent = p.question.difficulty;
+    $("#m-answer").value = ""; $("#m-wc").textContent = "0 words"; $("#m-err2").textContent = ""; $("#m-answer").focus(); startTimer();
+  }
+  $("#m-answer").addEventListener("input", () => { const n = words($("#m-answer").value); $("#m-wc").textContent = `${n} ${n === 1 ? "word" : "words"}`; });
+  $("#m-start").addEventListener("click", async () => {
+    $("#m-err").textContent = "";
+    const { ok, data } = await api("/api/session/start", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ count: +$("#m-count").value, category: $("#m-cat").value || null }) });
+    if (!ok) { $("#m-err").textContent = data.error || "Could not start the session."; return; }
+    mock.sid = data.session_id; mock.total = data.total;
+    $("#mock-setup").classList.add("hidden"); $("#mock-report").classList.add("hidden"); $("#mock-run").classList.remove("hidden");
+    showMockQuestion(data);
+  });
+  $("#m-submit").addEventListener("click", async () => {
+    const btn = $("#m-submit"); btn.disabled = true; btn.textContent = "Scoring...";
+    try {
+      const seconds = Math.round((Date.now() - mock.started) / 1000);
+      const { ok, data } = await api(`/api/session/${mock.sid}/answer`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answer: $("#m-answer").value, seconds }) });
+      if (!ok) { $("#m-err2").textContent = data.error || "Something went wrong."; return; }
+      if (data.done) finishMock(); else showMockQuestion(data);
+    } catch (e) { $("#m-err2").textContent = "Could not reach the server."; }
+    finally { btn.disabled = false; btn.textContent = "Submit answer"; }
+  });
+  $("#m-quit").addEventListener("click", () => { if (confirm("End the session now? Unanswered questions are skipped.")) finishMock(); });
+  async function finishMock() {
+    clearInterval(mock.tick);
+    const { data: r } = await api(`/api/session/${mock.sid}/report`);
+    $("#mock-run").classList.add("hidden"); $("#mock-report").classList.remove("hidden");
+    if (!r.count) {
+      $("#mock-report").innerHTML = `<h2>No answers recorded</h2><p class="foot">Answer at least one question to get a report.</p><button class="secondary" id="m-again" type="button">Back</button>`;
+    } else {
+      const rows = r.items.map((i) => `<tr><td>${esc(i.question)}</td><td>${esc(i.category)}</td><td class="num"><b style="color:${colorFor(i.overall)}">${i.overall}</b>${i.band != null ? ` <span class="foot">&plusmn;${i.band}</span>` : ""}</td><td class="num">${i.seconds ? fmt(i.seconds) : "-"}</td></tr>`).join("");
+      $("#mock-report").innerHTML = `
+        <div class="score-head"><div class="ring"><svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true"><circle class="track" cx="75" cy="75" r="60" fill="none" stroke-width="12"/><circle class="bar" id="m-ring" cx="75" cy="75" r="60" fill="none" stroke-width="12" stroke-linecap="round" stroke="${colorFor(r.average)}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+          <div class="num"><b>${r.average}</b><span>average</span></div></div>
+          <div class="verdict"><h2>${esc(r.label)}</h2><p>${esc(r.advice)}</p><p class="sub">${r.count} of ${r.planned} answered &middot; best ${r.best} &middot; lowest ${r.worst}${r.avg_seconds ? ` &middot; ${fmt(r.avg_seconds)} per answer` : ""}</p></div></div>
+        <h3>Study plan</h3><ol class="plan">${r.plan.map((p) => `<li>${esc(p)}</li>`).join("") || "<li>Keep practising to stay sharp.</li>"}</ol>
+        <div class="two" style="margin-top:6px"><div><h3>By topic</h3><div class="bars">${r.topics.map((t) => bar(t.category, t.average, t.average)).join("")}</div></div>
+          <div><h3>By skill</h3><div class="bars">${Object.entries(r.dimensions).map(([k, v]) => bar(k[0].toUpperCase() + k.slice(1), v, v)).join("")}</div></div></div>
+        ${r.gaps.length ? `<h3>Points you missed most</h3><ul class="plain">${r.gaps.map((g) => `<li><b>${esc(g.point)}</b> <span class="foot">missed ${g.times}x &middot; ${esc(g.question)}</span></li>`).join("")}</ul>` : ""}
+        <h3>Question breakdown</h3><table><thead><tr><th>Question</th><th>Topic</th><th>Score</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>
+        <div class="toolbar"><button class="primary" id="m-again" type="button">New interview</button><button class="secondary" id="m-print" type="button">Print / save as PDF</button></div>`;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        $("#m-ring").style.strokeDashoffset = C * (1 - r.average / 100);
+        document.querySelectorAll("#mock-report .track-bar i").forEach((el) => { el.style.width = el.dataset.w + "%"; });
+      }));
+    }
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.id === "m-again") { $("#mock-report").classList.add("hidden"); $("#mock-setup").classList.remove("hidden"); }
+    if (e.target.id === "m-print") window.print();
+  });
+
+  async function loadDue() {
+    const { ok, data } = await api("/api/review/due");
+    if (ok && data.count) $("#nav-practice").insertAdjacentHTML("beforeend", `<span class="due-badge" title="Questions due for spaced-repetition review">${data.count} due</span>`);
+  }
+  loadDue();
+  loadConfig(); loadQuestions().catch(() => { $("#err").textContent = "Could not load questions. Reload the page."; });
+})();
+</script>
+</body>
+</html>

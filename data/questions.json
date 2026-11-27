@@ -1,0 +1,159 @@
+[
+  {
+    "id": "py-list-tuple", "category": "Python", "difficulty": "Easy",
+    "question": "What is the difference between a list and a tuple in Python?",
+    "reference": "Lists are mutable, so you can add, remove or change elements in place, while tuples are immutable and cannot be modified after creation. Because of this, tuples are hashable when their items are hashable and can be used as dictionary keys or set members, whereas lists cannot. Tuples are slightly faster and use less memory, so they suit fixed collections of data, while lists suit collections that change.",
+    "concepts": [
+      {"name": "Mutable vs immutable", "keywords": ["mutable", "immutable", "modified in place", "cannot be changed", "cannot be modified", "can be changed"], "description": "Lists are mutable and can be changed in place, tuples are immutable and cannot be modified after creation"},
+      {"name": "Hashability / dictionary keys", "keywords": ["hashable", "dictionary key", "dict key", "set member", "used as keys", "as a key"], "description": "Tuples are hashable so they can be used as dictionary keys or set members, lists cannot"},
+      {"name": "Performance and memory", "keywords": ["faster", "less memory", "memory", "performance", "lightweight"], "description": "Tuples are slightly faster and use less memory than lists"},
+      {"name": "When to use which", "keywords": ["fixed", "constant data", "changing collection", "dynamic", "read only", "heterogeneous"], "description": "Tuples suit fixed collections of data while lists suit collections that change"}
+    ]
+  },
+  {
+    "id": "py-gil", "category": "Python", "difficulty": "Hard",
+    "question": "What is the Global Interpreter Lock (GIL) in Python and how does it affect multithreading?",
+    "reference": "The Global Interpreter Lock is a mutex in CPython that allows only one thread to execute Python bytecode at a time. It protects memory management, especially reference counting, from race conditions. As a result, multithreading does not give true parallelism for CPU-bound tasks, so multiprocessing is used instead, while threads still work well for I/O-bound tasks because the lock is released while waiting.",
+    "concepts": [
+      {"name": "A mutex allowing one thread at a time", "keywords": ["mutex", "lock", "one thread", "single thread", "only one thread"], "description": "The GIL is a mutex that lets only one thread execute Python bytecode at a time"},
+      {"name": "Protects reference counting / memory", "keywords": ["reference count", "memory management", "race condition", "thread safe", "thread safety"], "description": "It protects memory management and reference counting from race conditions"},
+      {"name": "No parallelism for CPU-bound work", "keywords": ["cpu bound", "true parallelism", "parallelism", "cpu intensive"], "description": "Multithreading does not give true parallelism for CPU-bound tasks"},
+      {"name": "Workarounds: multiprocessing, I/O-bound threads", "keywords": ["multiprocessing", "separate processes", "i/o bound", "io bound", "asyncio", "released while waiting"], "description": "Use multiprocessing for CPU-bound work, threads are fine for I/O-bound work"}
+    ]
+  },
+  {
+    "id": "py-decorators", "category": "Python", "difficulty": "Medium",
+    "question": "What is a decorator in Python and why would you use one?",
+    "reference": "A decorator is a function that takes another function as input, wraps it with extra behaviour and returns a new function without changing the original code. It relies on functions being first-class objects and closures. It is applied with the @ syntax and is commonly used for logging, authentication, caching and timing.",
+    "concepts": [
+      {"name": "Takes a function and wraps it", "keywords": ["takes a function", "function as input", "function as an argument", "function as argument", "higher order", "wraps", "wrapper"], "description": "A decorator takes another function as input and wraps it with extra behaviour"},
+      {"name": "Returns a new function", "keywords": ["returns a new function", "returns a function", "returns the wrapper", "returns new function", "returns another function"], "description": "The decorator returns a new function without changing the original code"},
+      {"name": "First-class functions and closures", "keywords": ["first class", "closure", "closures", "inner function", "nested function"], "description": "Decorators rely on functions being first-class objects and on closures"},
+      {"name": "@ syntax", "keywords": ["syntactic sugar", "@ symbol", "at symbol", "@ syntax", "above the function"], "description": "A decorator is applied with the @ syntax above a function definition"},
+      {"name": "Common use cases", "keywords": ["logging", "authentication", "caching", "timing", "memoization", "authorization", "access control"], "description": "Decorators are commonly used for logging, authentication, caching and timing"}
+    ]
+  },
+  {
+    "id": "db-acid", "category": "Databases", "difficulty": "Medium",
+    "question": "Explain the ACID properties of a database transaction.",
+    "reference": "ACID stands for Atomicity, Consistency, Isolation and Durability. Atomicity means a transaction either completes fully or not at all. Consistency ensures a transaction moves the database from one valid state to another and respects constraints. Isolation means concurrent transactions do not interfere with each other. Durability guarantees that once a transaction is committed its changes survive crashes.",
+    "concepts": [
+      {"name": "Atomicity", "keywords": ["atomicity", "atomic", "all or nothing", "completes fully or not at all"], "description": "A transaction either completes fully or not at all"},
+      {"name": "Consistency", "keywords": ["consistency", "consistent", "valid state", "constraints", "integrity"], "description": "A transaction moves the database from one valid state to another and respects constraints"},
+      {"name": "Isolation", "keywords": ["isolation", "isolated", "concurrent transactions", "interfere"], "description": "Concurrent transactions do not interfere with each other"},
+      {"name": "Durability", "keywords": ["durability", "durable", "committed", "survive crash", "survive a crash", "persist", "permanent"], "description": "Once a transaction is committed its changes survive crashes"}
+    ]
+  },
+  {
+    "id": "db-index", "category": "Databases", "difficulty": "Medium",
+    "question": "What is a database index and what are its trade-offs?",
+    "reference": "A database index is a separate data structure, usually a B-tree or hash table, that lets the database find rows without scanning the entire table, which speeds up read queries such as lookups, joins and sorting. The trade-off is extra storage and slower writes, because the index must be updated on every insert, update or delete. Indexes should be created on columns that are frequently searched or joined.",
+    "concepts": [
+      {"name": "Separate data structure (B-tree / hash)", "keywords": ["b tree", "btree", "hash table", "data structure", "sorted structure"], "description": "An index is a separate data structure such as a B-tree or hash table"},
+      {"name": "Avoids full table scans", "keywords": ["full table scan", "scanning", "scan", "without scanning", "find rows"], "description": "It lets the database find rows without scanning the entire table"},
+      {"name": "Faster reads", "keywords": ["faster", "speeds up", "speed up", "quick lookup", "improve performance", "faster queries"], "description": "Indexes speed up read queries such as lookups, joins and sorting"},
+      {"name": "Write and storage overhead", "keywords": ["slower writes", "write overhead", "overhead", "extra storage", "more storage", "trade off", "update the index"], "description": "Indexes cost extra storage and slow down writes because they must be updated"}
+    ]
+  },
+  {
+    "id": "os-process-thread", "category": "Operating Systems", "difficulty": "Medium",
+    "question": "What is the difference between a process and a thread?",
+    "reference": "A process is an independent program in execution with its own memory space, while a thread is a lightweight unit of execution inside a process that shares the process's memory and resources with other threads. Creating and switching between threads is cheaper than for processes, and threads communicate easily through shared memory, but this sharing needs synchronisation to avoid race conditions. Processes are isolated, so a crash in one does not affect others.",
+    "concepts": [
+      {"name": "Own memory vs shared memory", "keywords": ["own memory", "separate memory", "shares memory", "share memory", "shared memory", "address space", "same memory"], "description": "A process has its own memory space while threads share the memory of their process"},
+      {"name": "Threads are lightweight", "keywords": ["lightweight", "light weight", "cheaper", "context switch", "less overhead"], "description": "Threads are lightweight and cheaper to create and switch between than processes"},
+      {"name": "Synchronisation and race conditions", "keywords": ["synchronization", "synchronisation", "race condition", "mutex", "lock", "semaphore"], "description": "Shared memory between threads needs synchronisation to avoid race conditions"},
+      {"name": "Process isolation", "keywords": ["isolated", "isolation", "independent", "crash", "does not affect"], "description": "Processes are isolated so a crash in one does not affect others"}
+    ]
+  },
+  {
+    "id": "os-deadlock", "category": "Operating Systems", "difficulty": "Hard",
+    "question": "What is a deadlock and what conditions are required for it to occur?",
+    "reference": "A deadlock is a situation where two or more processes are blocked forever because each holds a resource and waits for a resource held by another. It requires four conditions at once: mutual exclusion, hold and wait, no preemption and circular wait. It can be prevented by breaking one of these conditions, avoided with algorithms like the Banker's algorithm, or handled by detection and recovery.",
+    "concepts": [
+      {"name": "Processes blocked forever waiting on each other", "keywords": ["blocked", "wait forever", "waiting forever", "waiting for each other", "wait for each other", "stuck", "each other"], "description": "Two or more processes are blocked forever because each waits for a resource held by another"},
+      {"name": "The four necessary conditions", "keywords": ["mutual exclusion", "circular wait", "no preemption", "hold and wait", "coffman"], "description": "Mutual exclusion, hold and wait, no preemption and circular wait must all hold at once"},
+      {"name": "Prevention and avoidance", "keywords": ["prevent", "prevention", "break one", "avoidance", "avoid", "banker"], "description": "Deadlock can be prevented by breaking a condition or avoided using the Banker's algorithm"},
+      {"name": "Detection and recovery", "keywords": ["detection", "detect", "recovery", "recover", "terminate", "kill a process"], "description": "Deadlock can be handled by detecting it and recovering, for example by terminating a process"}
+    ]
+  },
+  {
+    "id": "ml-overfitting", "category": "Machine Learning", "difficulty": "Medium",
+    "question": "What is overfitting and how can you reduce it?",
+    "reference": "Overfitting happens when a model learns the training data too closely, including noise, so it performs well on training data but poorly on unseen data. It shows up as a large gap between training and validation error. It can be reduced with more training data, regularisation such as L1, L2 or dropout, cross-validation, early stopping, or by using a simpler model.",
+    "concepts": [
+      {"name": "Learns noise / memorises training data", "keywords": ["noise", "memorize", "memorise", "memorizes", "too closely", "too well"], "description": "The model learns the training data too closely, including noise"},
+      {"name": "Poor generalisation to unseen data", "keywords": ["unseen data", "validation", "test data", "generalize", "generalise", "new data", "gap"], "description": "It performs well on training data but poorly on unseen data"},
+      {"name": "Regularisation", "keywords": ["regularization", "regularisation", "l1", "l2", "dropout", "penalty", "weight decay"], "description": "Overfitting can be reduced with regularisation such as L1, L2 or dropout"},
+      {"name": "Other remedies", "keywords": ["more data", "more training data", "cross validation", "early stopping", "simpler model", "pruning", "data augmentation"], "description": "Other fixes include more data, cross-validation, early stopping or a simpler model"}
+    ]
+  },
+  {
+    "id": "ml-bias-variance", "category": "Machine Learning", "difficulty": "Hard",
+    "question": "Explain the bias-variance trade-off.",
+    "reference": "Bias is error from overly simple assumptions, which causes underfitting, while variance is error from sensitivity to small changes in the training data, which causes overfitting. Increasing model complexity lowers bias but raises variance. The goal is to find a balance that minimises total error on unseen data.",
+    "concepts": [
+      {"name": "Bias and underfitting", "keywords": ["underfitting", "underfit", "simple assumptions", "too simple", "high bias"], "description": "Bias is error from overly simple assumptions which causes underfitting"},
+      {"name": "Variance and overfitting", "keywords": ["overfitting", "overfit", "sensitive", "sensitivity", "high variance"], "description": "Variance is error from sensitivity to small changes in the training data which causes overfitting"},
+      {"name": "The trade-off with model complexity", "keywords": ["trade off", "tradeoff", "balance", "complexity", "complex model"], "description": "Increasing model complexity lowers bias but raises variance"},
+      {"name": "Goal: minimise total error", "keywords": ["total error", "minimise", "minimize", "generalization", "generalisation", "unseen"], "description": "The goal is a balance that minimises total error on unseen data"}
+    ]
+  },
+  {
+    "id": "ml-supervised", "category": "Machine Learning", "difficulty": "Easy",
+    "question": "What is the difference between supervised and unsupervised learning?",
+    "reference": "Supervised learning trains a model on labelled data, where each input has a known output, to predict labels for new data; examples are classification and regression. Unsupervised learning works on unlabelled data and tries to discover hidden structure, such as clusters or lower-dimensional representations, with algorithms like k-means and PCA. Supervised learning needs costly labelled data, while unsupervised learning needs none but is harder to evaluate.",
+    "concepts": [
+      {"name": "Supervised uses labelled data", "keywords": ["label", "labelled", "labeled", "known output", "target variable", "ground truth"], "description": "Supervised learning trains on labelled data where each input has a known output"},
+      {"name": "Classification and regression", "keywords": ["classification", "regression", "predict"], "description": "Supervised learning predicts labels for new data, for example classification and regression"},
+      {"name": "Unsupervised finds hidden structure", "keywords": ["unlabelled", "unlabeled", "no labels", "hidden structure", "patterns", "cluster", "clustering"], "description": "Unsupervised learning works on unlabelled data to discover hidden structure"},
+      {"name": "Example algorithms", "keywords": ["k means", "pca", "dimensionality reduction", "hierarchical", "svm", "decision tree", "linear regression"], "description": "Examples include k-means and PCA for unsupervised, classification and regression models for supervised"},
+      {"name": "Cost and evaluation trade-offs", "keywords": ["costly", "expensive", "harder to evaluate", "hard to evaluate", "labelling cost", "annotation"], "description": "Supervised learning needs costly labelled data while unsupervised learning is harder to evaluate"}
+    ]
+  },
+  {
+    "id": "nlp-tfidf", "category": "NLP", "difficulty": "Medium",
+    "question": "Explain TF-IDF and where it is used.",
+    "reference": "TF-IDF stands for term frequency-inverse document frequency. Term frequency measures how often a word appears in a document, and inverse document frequency down-weights words that appear in many documents, so common words get low scores while distinctive words get high scores. Multiplying the two gives a weight that shows how important a word is to a document in a corpus, and it is widely used for search ranking, keyword extraction and text classification features.",
+    "concepts": [
+      {"name": "Term frequency", "keywords": ["term frequency", "how often", "number of times", "count of a word", "frequency of a word"], "description": "Term frequency measures how often a word appears in a document"},
+      {"name": "Inverse document frequency", "keywords": ["inverse document frequency", "rare", "down weight", "downweight", "many documents", "common words"], "description": "Inverse document frequency down-weights words that appear in many documents"},
+      {"name": "Product gives word importance", "keywords": ["multiply", "multiplying", "product", "importance", "important", "weight"], "description": "Multiplying the two gives a weight showing how important a word is to a document in a corpus"},
+      {"name": "Applications", "keywords": ["search", "ranking", "keyword extraction", "classification", "feature", "vectorization", "information retrieval"], "description": "TF-IDF is used for search ranking, keyword extraction and text classification features"}
+    ]
+  },
+  {
+    "id": "nlp-embeddings", "category": "NLP", "difficulty": "Medium",
+    "question": "What are word embeddings and why are they better than one-hot encoding?",
+    "reference": "Word embeddings are dense, low-dimensional vectors that represent words so that words with similar meanings are close together in vector space. Unlike one-hot encoding, which is sparse, very high-dimensional and treats every word as equally unrelated, embeddings capture semantic relationships such as king minus man plus woman being close to queen. They are learned from large corpora by models like Word2Vec, GloVe or BERT and give better performance in downstream tasks.",
+    "concepts": [
+      {"name": "Dense, low-dimensional vectors", "keywords": ["dense", "low dimensional", "low dimension", "fixed size", "small vector"], "description": "Embeddings are dense, low-dimensional vectors representing words"},
+      {"name": "Similar words are close together", "keywords": ["similar meaning", "similar meanings", "semantic", "close together", "vector space", "relationship", "relationships"], "description": "Words with similar meanings are close together in vector space"},
+      {"name": "One-hot is sparse and unrelated", "keywords": ["sparse", "one hot", "unrelated", "orthogonal", "high dimensional", "curse of dimensionality"], "description": "One-hot encoding is sparse, very high-dimensional and treats every word as unrelated"},
+      {"name": "Learned from corpora (Word2Vec, GloVe, BERT)", "keywords": ["word2vec", "glove", "bert", "fasttext", "learned", "trained", "corpus", "corpora"], "description": "Embeddings are learned from large corpora by models like Word2Vec, GloVe or BERT"}
+    ]
+  },
+  {
+    "id": "web-rest", "category": "Web Development", "difficulty": "Easy",
+    "question": "What is a REST API and which HTTP methods does it commonly use?",
+    "reference": "REST is an architectural style where resources are identified by URLs and manipulated using standard HTTP methods. GET reads a resource, POST creates one, PUT or PATCH updates it and DELETE removes it. REST APIs are stateless, so each request carries all the information needed, and they usually exchange data as JSON with meaningful status codes such as 200, 404 and 500.",
+    "concepts": [
+      {"name": "Resources identified by URLs", "keywords": ["resource", "resources", "url", "urls", "endpoint", "endpoints", "uri"], "description": "Resources are identified by URLs and manipulated through standard HTTP methods"},
+      {"name": "HTTP methods and their meaning", "keywords": ["delete", "patch", "put", "crud", "creates", "updates"], "description": "GET reads, POST creates, PUT or PATCH updates and DELETE removes a resource"},
+      {"name": "Stateless", "keywords": ["stateless", "no session", "each request", "independent request", "no state"], "description": "REST APIs are stateless so each request carries all the information needed"},
+      {"name": "JSON and status codes", "keywords": ["json", "status code", "status codes", "response code", "xml"], "description": "Data is usually exchanged as JSON with meaningful status codes"}
+    ]
+  },
+  {
+    "id": "dsa-hashtable", "category": "Data Structures", "difficulty": "Medium",
+    "question": "How does a hash table work and how are collisions handled?",
+    "reference": "A hash table stores key-value pairs and uses a hash function to convert a key into an index in an array, giving average O(1) lookup, insertion and deletion. A collision happens when two keys map to the same index. It is handled by chaining, where each slot holds a linked list of entries, or by open addressing, where the table probes for another free slot. A good hash function and a controlled load factor keep collisions rare.",
+    "concepts": [
+      {"name": "Hash function maps key to index", "keywords": ["hash function", "hash code", "hashing", "maps a key", "converts a key", "index in an array"], "description": "A hash function converts a key into an index in an array"},
+      {"name": "Average O(1) operations", "keywords": ["o 1", "constant time", "average case", "fast lookup"], "description": "Lookup, insertion and deletion take average O(1) time"},
+      {"name": "What a collision is", "keywords": ["collision", "collisions", "same index", "same bucket", "same slot"], "description": "A collision happens when two keys map to the same index"},
+      {"name": "Chaining and open addressing", "keywords": ["chaining", "linked list", "open addressing", "probing", "probe", "separate chaining"], "description": "Collisions are handled by chaining with linked lists or by open addressing with probing"},
+      {"name": "Load factor and resizing", "keywords": ["load factor", "resize", "resizing", "rehash", "rehashing"], "description": "A good hash function and controlled load factor keep collisions rare"}
+    ]
+  }
+]

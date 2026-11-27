@@ -1,0 +1,13 @@
+question_id,human_score,answer
+py-list-tuple,92,"Lists are mutable so you can add or change items in place, while tuples are immutable and cannot be modified after creation. Tuples are hashable so they can be dictionary keys, and they are slightly faster and use less memory. I use tuples for fixed data and lists for data that changes."
+py-list-tuple,70,"A list is mutable and a tuple is immutable, which means a tuple cannot be changed after you create it. Tuples are also a bit faster than lists."
+py-list-tuple,40,"Lists use square brackets and tuples use round brackets. Tuples are used when you do not want to change them."
+py-list-tuple,10,"Both are used to store things in Python and they look a bit different."
+db-acid,95,"ACID stands for Atomicity, Consistency, Isolation and Durability. Atomicity means a transaction is all or nothing. Consistency keeps the database in a valid state and respects constraints. Isolation means concurrent transactions do not interfere with each other, and durability means committed changes survive a crash."
+db-acid,68,"ACID means atomicity, consistency, isolation and durability. Atomicity is all or nothing and durability means data is saved permanently once committed."
+db-acid,38,"ACID is a set of properties for transactions so that data stays safe. It includes atomicity and isolation."
+db-acid,8,"It is a rule databases follow so that stuff works properly."
+ml-overfitting,90,"Overfitting happens when a model learns the training data too closely, including noise, so it does well on training data but poorly on unseen data. You can reduce it with more data, regularization like L2 or dropout, cross validation, early stopping or a simpler model."
+ml-overfitting,65,"Overfitting is when the model memorizes the training data and performs badly on new data. Regularization and more training data help."
+ml-overfitting,35,"Overfitting means the model is too complex. You can fix it by making it better."
+ml-overfitting,10,"It is when a model fits well."
