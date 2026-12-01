@@ -42,9 +42,6 @@
   header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
   h1 { margin: 0; font-family: var(--serif); font-size: 30px; line-height: 1.15; letter-spacing: -.01em; }
   header p { margin: 6px 0 0; color: var(--muted); max-width: 56ch; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-  .chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
-  .chip.on { background: var(--accent-bg); color: var(--accent); border-color: transparent; }
   .icon-btn { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
   .icon-btn:hover { border-color: var(--accent); }
 
@@ -187,7 +184,6 @@
     <div>
       <h1>Interview Answer Evaluator</h1>
       <p>Answer a technical interview question and get scored with embeddings, a cross-encoder and an NLI fact-checker, with evidence for every key point.</p>
-      <div class="chips" id="chips" aria-label="Active models"></div>
     </div>
     <button class="icon-btn" id="theme-btn" type="button">Switch theme</button>
   </header>
@@ -327,13 +323,6 @@
   $("#nav-mock").addEventListener("click", () => showView("mock"));
   $("#nav-practice").addEventListener("click", () => showView("practice"));
   $("#nav-progress").addEventListener("click", () => showView("progress"));
-
-  // ---------- model chips ----------
-  async function loadConfig() {
-    const { data } = await api("/api/config");
-    const chip = (label, name) => `<span class="chip ${name ? "on" : ""}" title="${esc(name || "Not active")}">${label}${name ? "" : " off"}</span>`;
-    $("#chips").innerHTML = chip("Embeddings", data.embedder) + chip("Cross-encoder", data.cross_encoder) + chip("NLI fact-check", data.nli) + chip("Claude judge", data.llm_judge);
-  }
 
   // ---------- question bank ----------
   async function loadQuestions() {
@@ -625,7 +614,7 @@
     if (ok && data.count) $("#nav-practice").insertAdjacentHTML("beforeend", `<span class="due-badge" title="Questions due for spaced-repetition review">${data.count} due</span>`);
   }
   loadDue();
-  loadConfig(); loadQuestions().catch(() => { $("#err").textContent = "Could not load questions. Reload the page."; });
+  loadQuestions().catch(() => { $("#err").textContent = "Could not load questions. Reload the page."; });
 })();
 </script>
 </body>
